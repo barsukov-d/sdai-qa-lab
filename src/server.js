@@ -28,7 +28,14 @@ export function createApp({ apiKey = process.env.NOTES_API_KEY ?? '' } = {}) {
     const id = url.pathname.match(/^\/api\/notes\/(\d+)$/)?.[1]
     try {
       if (url.pathname === '/api/health') return json(res, 200, { ok: true })
-      if (url.pathname === '/api/notes' && req.method === 'GET') return json(res, 200, store.list())
+      if (url.pathname === '/api/notes' && req.method === 'GET') {
+        // Необязательный фильтр done=true|false; другие значения и его отсутствие — весь список.
+        const done = url.searchParams.get('done')
+        const all = store.list()
+        if (done === 'true') return json(res, 200, all.filter((n) => n.done === true))
+        if (done === 'false') return json(res, 200, all.filter((n) => n.done === false))
+        return json(res, 200, all)
+      }
       if (url.pathname === '/api/notes' && req.method === 'POST') return json(res, 201, store.add(await body(req)))
       if (id && req.method === 'GET') return json(res, 200, store.get(id))
       if (id && req.method === 'PATCH') return json(res, 200, store.setDone(id, (await body(req)).done))
