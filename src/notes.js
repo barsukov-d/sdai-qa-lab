@@ -1,4 +1,5 @@
-// Правила заметок. Один модуль — и для сервера, и для тестов.
+// Правила заметок. Один модуль — и для сервера, и для страницы, и для тестов.
+// Страница загружает его в браузере, поэтому здесь нельзя импортировать модули Node.
 export const PRIORITIES = ['low', 'normal', 'high']
 export const MAX_LENGTH = 200
 
@@ -38,4 +39,12 @@ export function createStore() {
       return { total: all.length, done: all.filter((n) => n.done).length, open: all.filter((n) => !n.done).length }
     },
   }
+}
+
+// Поиск: заметки, в тексте которых есть строка запроса без учёта регистра, в исходном
+// порядке. Пустой запрос — все заметки. Входной массив не меняется.
+export function searchNotes(notes, query) {
+  const needle = String(query ?? '').toLowerCase()
+  if (!needle) return [...notes]
+  return notes.filter((n) => String(n.text ?? '').toLowerCase().includes(needle))
 }

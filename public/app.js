@@ -1,5 +1,7 @@
 // Страница работает в двух режимах. Есть сервер (/api/health отвечает) — заметки
 // хранит он. Сервера нет (страница выложена как статика) — заметки хранит браузер.
+import { searchNotes } from './src/notes.js'
+
 const LABEL = { low: 'низкая', normal: 'обычная', high: 'высокая' }
 const KEY = 'qa-lab-notes'
 
@@ -46,6 +48,7 @@ const ready = fetch('/api/health')
 
 const list = document.getElementById('list')
 const error = document.getElementById('error')
+const search = document.getElementById('search')
 
 async function render() {
   const store = await ready
@@ -54,7 +57,7 @@ async function render() {
   document.getElementById('empty').hidden = notes.length > 0
   const done = notes.filter((n) => n.done).length
   document.getElementById('stats').textContent = notes.length ? `Всего: ${notes.length}, сделано: ${done}` : ''
-  for (const n of notes) {
+  for (const n of searchNotes(notes, search.value)) {
     const li = document.createElement('li')
     if (n.done) li.className = 'done'
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: n.done })
@@ -83,4 +86,5 @@ document.getElementById('form').addEventListener('submit', async (e) => {
     error.textContent = err.message
   }
 })
+search.addEventListener('input', () => render())
 render()
