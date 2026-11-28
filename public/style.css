@@ -1,7 +1,7 @@
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 38rem; margin: 2rem auto; padding: 0 1rem; color: #1c1c1c; }
 header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .mode { font-size: .85rem; color: #555; }
-.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.row { display: flex; gap: .5rem; flex-wrap: nowrap; }
 input[type=text], #text { flex: 1 1 12rem; padding: .5rem; }
 select, button { padding: .5rem .75rem; }
 #error { color: #b00020; min-height: 1.5rem; }
@@ -14,9 +14,12 @@ li .text { flex: 1; overflow-wrap: anywhere; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .search { display: flex; align-items: center; gap: .5rem; }
 #search { flex: 1 1 12rem; padding: .5rem; }
-/* Узкий экран (от 320 px): поле и «Добавить» в одной строке, «Важность» — строкой ниже. */
+/* Строка формы не переносится: поле сжимается, «Важность» и «Добавить» — не уже содержимого. */
+.row #text { min-width: 0; }
+.row select, .row button { flex: none; }
+/* Узкий экран (от 320 px): поле, «Важность» и «Добавить» в одной строке без горизонтальной прокрутки. */
 @media (max-width: 30rem) {
-  #text { flex: 1 1 0; min-width: 0; }
-  #priority { order: 1; flex: 1 1 100%; }
+  #text { flex: 1 1 0; }
+  .row select, .row button { padding-inline: .5rem; }
   #search { min-width: 0; }
 }
