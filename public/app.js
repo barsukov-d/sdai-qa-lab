@@ -49,6 +49,9 @@ const ready = fetch('/api/health')
 const list = document.getElementById('list')
 const error = document.getElementById('error')
 const search = document.getElementById('search')
+const textInput = document.getElementById('text')
+const chars = document.getElementById('chars')
+const updateChars = () => { chars.textContent = `Символов: ${textInput.value.length}` }
 
 async function render() {
   const store = await ready
@@ -82,10 +85,13 @@ document.getElementById('form').addEventListener('submit', async (e) => {
     await store.add({ text: input.value, priority: document.getElementById('priority').value })
     error.textContent = ''
     input.value = ''
+    updateChars()
     render()
   } catch (err) {
     error.textContent = err.message
   }
 })
 search.addEventListener('input', () => render())
+textInput.addEventListener('input', updateChars)
+updateChars()
 render()
