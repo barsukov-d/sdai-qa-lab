@@ -51,4 +51,18 @@ describe('сортировка по важности (критерии приё�
     expect(result).not.toBe(input)
     expect(ids(result)).toEqual([2, 1])
   })
+
+  it('[AC-5] null и undefined не роняют функцию и идут в конце в исходном порядке', () => {
+    const input = [null, { id: 1, important: false }, undefined, { id: 2, important: true }, null]
+    let result
+    expect(() => {
+      result = sortByImportance(input)
+    }).not.toThrow()
+    expect(result).toEqual([{ id: 2, important: true }, { id: 1, important: false }, null, undefined, null])
+    expect(result).toHaveLength(5)
+  })
+
+  it('[AC-5] вход только из null и undefined сохраняет порядок', () => {
+    expect(sortByImportance([undefined, null])).toEqual([undefined, null])
+  })
 })
