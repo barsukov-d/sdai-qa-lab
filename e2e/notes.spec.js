@@ -20,6 +20,9 @@ test('на 320 px поле и «Добавить» в одной строке, �
   const field = await page.getByLabel('Текст заметки').boundingBox()
   const button = await page.getByRole('button', { name: 'Добавить' }).boundingBox()
   expect(field.y < button.y + button.height && button.y < field.y + field.height).toBe(true)
+  // Кнопка не уже своего содержимого: подпись «Добавить» не обрезается.
+  const [scroll, client] = await page.getByRole('button', { name: 'Добавить' }).evaluate((b) => [b.scrollWidth, b.clientWidth])
+  expect(scroll).toBeLessThanOrEqual(client)
   await expect(page.getByLabel('Важность')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
