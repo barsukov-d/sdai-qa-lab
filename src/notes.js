@@ -66,3 +66,10 @@ export function sortByImportance(notes) {
 export function countDone(notes) {
   return notes.filter((n) => n?.done === true).length
 }
+
+// Длина самой длинной заметки: наибольшая длина текста среди заметок; отсутствующий текст
+// считается пустой строкой, элементы null/undefined пропускаются. Пустой массив — 0.
+// Входной массив не меняется.
+export function longestText(notes) {
+  return notes.reduce((max, n) => (n == null ? max : Math.max(max, String(n.text ?? '').length)), 0)
+}
