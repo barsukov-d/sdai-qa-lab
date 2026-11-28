@@ -7,5 +7,5 @@ await cp('src/notes.js', 'dist/src/notes.js')
 // На стенде сервера нет: метка говорит странице сразу хранить заметки в браузере,
 // не запрашивая /api/health (на статике он вернул бы 404 и ошибку в консоли).
 const html = await readFile('dist/index.html', 'utf8')
-await writeFile('dist/index.html', html.replace('<head>', '<head>\n<meta name="storage" content="browser">'))
+await writeFile('dist/index.html', html.replace('<head>', '<head>\n<meta id="storage" name="storage" content="browser">'))
 console.log('dist/ готов')

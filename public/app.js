@@ -38,7 +38,7 @@ const browser = {
 // Режим выясняется один раз; форма начинает слушать сразу и дожидается ответа сама —
 // иначе нажатие «Добавить» до конца проверки перезагрузило бы страницу.
 // Сборка для стенда (scripts/build.js) ставит метку storage=browser — тогда сервер не ищем.
-const isStatic = document.querySelector('meta[name="storage"]')?.content === 'browser'
+const isStatic = document.getElementById('storage')?.content === 'browser'
 const ready = (isStatic ? Promise.resolve(false) : fetch('/api/health')
   .then((r) => r.ok && r.headers.get('content-type')?.includes('json'))
   .catch(() => false))
