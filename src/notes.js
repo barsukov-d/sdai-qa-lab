@@ -60,3 +60,9 @@ export function sortByImportance(notes) {
     ...notes.filter((n) => n == null),
   ]
 }
+
+// Счёт выполненных: число заметок со строгим done === true; элементы null/undefined
+// пропускаются. Входной массив не меняется.
+export function countDone(notes) {
+  return notes.filter((n) => n?.done === true).length
+}
