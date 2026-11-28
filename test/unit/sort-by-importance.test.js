@@ -43,13 +43,21 @@ describe('сортировка по важности (критерии приё�
   })
 
   it('[AC-4] исходный массив не изменяется', () => {
-    const input = [{ id: 1, important: false, text: 'a' }, { id: 2, important: true, text: 'b' }]
+    const input = [{ id: 3 }, { id: 1, important: false, text: 'a' }, { id: 2, important: true, text: 'b' }]
     const copy = structuredClone(input)
     const result = sortByImportance(input)
-    expect(input).toEqual(copy)
-    expect(ids(input)).toEqual([1, 2])
+    expect(input).toStrictEqual(copy)
+    expect(ids(input)).toEqual([3, 1, 2])
     expect(result).not.toBe(input)
-    expect(ids(result)).toEqual([2, 1])
+    expect(ids(result)).toEqual([2, 3, 1])
+  })
+
+  it('[AC-4] вход с null и undefined не изменяется', () => {
+    const input = [null, { id: 1, important: false }, undefined, { id: 2, important: true }, null]
+    const copy = [...input].map((x) => x && { ...x })
+    const result = sortByImportance(input)
+    expect(input).toStrictEqual(copy)
+    expect(result).not.toBe(input)
   })
 
   it('[AC-5] null и undefined не роняют функцию и идут в конце в исходном порядке', () => {
@@ -58,7 +66,7 @@ describe('сортировка по важности (критерии приё�
     expect(() => {
       result = sortByImportance(input)
     }).not.toThrow()
-    expect(result).toEqual([{ id: 2, important: true }, { id: 1, important: false }, null, undefined, null])
+    expect(result).toStrictEqual([{ id: 2, important: true }, { id: 1, important: false }, null, undefined, null])
     expect(result).toHaveLength(5)
   })
 
