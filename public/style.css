@@ -14,3 +14,9 @@ li .text { flex: 1; overflow-wrap: anywhere; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .search { display: flex; align-items: center; gap: .5rem; }
 #search { flex: 1 1 12rem; padding: .5rem; }
+/* Узкий экран (от 320 px): поле и «Добавить» в одной строке, «Важность» — строкой ниже. */
+@media (max-width: 30rem) {
+  #text { flex: 1 1 0; min-width: 0; }
+  #priority { order: 1; flex: 1 1 100%; }
+  #search { min-width: 0; }
+}
