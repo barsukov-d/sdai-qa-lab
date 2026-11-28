@@ -13,3 +13,13 @@ test('пустая заметка не добавляется, причина в
   await page.getByRole('button', { name: 'Добавить' }).click()
   await expect(page.getByRole('alert')).toHaveText('Текст заметки не может быть пустым')
 })
+
+test('на 320 px поле и «Добавить» в одной строке, горизонтальной прокрутки нет', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./')
+  const field = await page.getByLabel('Текст заметки').boundingBox()
+  const button = await page.getByRole('button', { name: 'Добавить' }).boundingBox()
+  expect(field.y < button.y + button.height && button.y < field.y + field.height).toBe(true)
+  await expect(page.getByLabel('Важность')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
