@@ -49,8 +49,14 @@ export function searchNotes(notes, query) {
   return notes.filter((n) => String(n.text ?? '').toLowerCase().includes(needle))
 }
 
-// Сортировка по важности: сначала заметки с important === true, затем остальные;
-// внутри каждой группы исходный порядок сохраняется. Возвращает новый массив, входной не меняется.
+// Сортировка по важности: сначала заметки с important === true, затем остальные, в конце
+// элементы null/undefined; внутри каждой группы исходный порядок сохраняется.
+// Возвращает новый массив, входной не меняется.
 export function sortByImportance(notes) {
-  return [...notes.filter((n) => n.important === true), ...notes.filter((n) => n.important !== true)]
+  const present = notes.filter((n) => n != null)
+  return [
+    ...present.filter((n) => n.important === true),
+    ...present.filter((n) => n.important !== true),
+    ...notes.filter((n) => n == null),
+  ]
 }
