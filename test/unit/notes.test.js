@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createStore } from '../../src/notes.js'
+import { createStore, searchNotes } from '../../src/notes.js'
 
 describe('правила заметок', () => {
   it('добавляет заметку с обычной важностью по умолчанию', () => {
@@ -19,5 +19,28 @@ describe('правила заметок', () => {
     store.add({ text: 'два' })
     store.setDone(a.id, true)
     expect(store.stats()).toEqual({ total: 2, done: 1, open: 1 })
+  })
+})
+
+describe('поиск по заметкам', () => {
+  const notes = [
+    { id: 1, text: 'Купить Молоко' },
+    { id: 2, text: 'молоко для кота' },
+    { id: 3, text: 'Позвонить маме' },
+  ]
+  it('ищет без учёта регистра и сохраняет порядок', () => {
+    expect(searchNotes(notes, 'МОЛОКО')).toEqual([notes[0], notes[1]])
+    expect(searchNotes(notes, 'молоко')).toEqual([notes[0], notes[1]])
+  })
+  it('пустая строка возвращает все заметки', () => {
+    expect(searchNotes(notes, '')).toEqual(notes)
+  })
+  it('нет совпадений — пустой список', () => {
+    expect(searchNotes(notes, 'xyz')).toEqual([])
+  })
+  it('не меняет входной массив', () => {
+    const copy = [...notes]
+    searchNotes(notes, 'мол')
+    expect(notes).toEqual(copy)
   })
 })

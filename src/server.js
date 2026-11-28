@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { createStore, ValidationError } from './notes.js'
 
-const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public')
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+const PUBLIC = path.join(ROOT, 'public')
+// Общие с сервером модули, которые страница загружает напрямую (так же их кладёт scripts/build.js).
+const SHARED = { '/src/notes.js': path.join(ROOT, 'src', 'notes.js') }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' }
 
 const json = (res, code, body) => {
@@ -39,8 +42,8 @@ export function createApp({ apiKey = process.env.NOTES_API_KEY ?? '' } = {}) {
       }
       if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Нет такого адреса' })
       const file = url.pathname === '/' ? '/index.html' : url.pathname
-      const full = path.join(PUBLIC, path.normalize(file))
-      if (!full.startsWith(PUBLIC)) return json(res, 404, { error: 'Нет такого адреса' })
+      const full = SHARED[file] ?? path.join(PUBLIC, path.normalize(file))
+      if (!SHARED[file] && !full.startsWith(PUBLIC)) return json(res, 404, { error: 'Нет такого адреса' })
       const data = await readFile(full)
       res.writeHead(200, { 'content-type': TYPES[path.extname(full)] ?? 'application/octet-stream' })
       res.end(data)
