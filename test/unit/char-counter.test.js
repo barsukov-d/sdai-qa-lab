@@ -131,6 +131,9 @@ function findCounter(body) {
   const matched = [...body.walk()].filter((e) => e.tagName !== '#TEXT' && RX.test(e.textContent.trim()))
   const leaves = matched.filter((e) => ![...e.walk()].some((d) => matched.includes(d)))
   expect(leaves.length, 'ровно один элемент «Символов: N»').toBe(1)
+  for (let el = leaves[0]; el; el = el.parentElement) {
+    expect(!el.hidden, `элемент «Символов: N» или его предок <${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}> скрыт атрибутом hidden`).toBe(true)
+  }
   return leaves[0]
 }
 const n = (body) => Number(findCounter(body).textContent.trim().match(RX)[1])
