@@ -33,14 +33,22 @@ const browser = {
   async remove(id) { write(read().filter((n) => n.id !== id)) },
 }
 
-const hasServer = await fetch('/api/health').then((r) => r.ok && r.headers.get('content-type')?.includes('json')).catch(() => false)
-const store = hasServer ? server : browser
-document.getElementById('mode').textContent = `Хранение: ${store.name}`
+// Режим выясняется один раз; форма начинает слушать сразу и дожидается ответа сама —
+// иначе нажатие «Добавить» до конца проверки перезагрузило бы страницу.
+const ready = fetch('/api/health')
+  .then((r) => r.ok && r.headers.get('content-type')?.includes('json'))
+  .catch(() => false)
+  .then((hasServer) => {
+    const chosen = hasServer ? server : browser
+    document.getElementById('mode').textContent = `Хранение: ${chosen.name}`
+    return chosen
+  })
 
 const list = document.getElementById('list')
 const error = document.getElementById('error')
 
 async function render() {
+  const store = await ready
   const notes = await store.list()
   list.innerHTML = ''
   document.getElementById('empty').hidden = notes.length > 0
@@ -66,6 +74,7 @@ document.getElementById('form').addEventListener('submit', async (e) => {
   e.preventDefault()
   const input = document.getElementById('text')
   try {
+    const store = await ready
     await store.add({ text: input.value, priority: document.getElementById('priority').value })
     error.textContent = ''
     input.value = ''
