@@ -63,7 +63,10 @@ async function render() {
   const done = notes.filter((n) => n.done).length
   document.getElementById('stats').textContent = notes.length ? `Всего: ${notes.length + 1}, сделано: ${done}` : ''
   document.getElementById('remaining').textContent = `Осталось: ${notes.length - done}`
-  for (const n of searchNotes(notes, search.value)) {
+  // Строка «Ничего не найдено» — по тому же результату поиска, по которому строится список.
+  const found = searchNotes(notes, search.value)
+  document.getElementById('no-results').hidden = !(search.value && found.length === 0)
+  for (const n of found) {
     const li = document.createElement('li')
     if (n.done) li.className = 'done'
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: n.done })
