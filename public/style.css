@@ -9,6 +9,8 @@ ul { list-style: none; padding: 0; }
 li { display: flex; align-items: center; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid #eee; }
 li.done .text { text-decoration: line-through; color: #777; }
 li .text { flex: 1; overflow-wrap: anywhere; }
+.important-mark { color: #c62828; font-weight: bold; margin-right: auto; }
+li .text:has(+ .important-mark) { flex: 0 1 auto; }
 .badge { font-size: .75rem; padding: .1rem .4rem; border-radius: .5rem; background: #eef; }
 .badge.high { background: #fde0e0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-import { countImportant, searchNotes } from '../../src/notes.js'
+import { countImportant, isImportant, searchNotes } from '../../src/notes.js'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
@@ -115,7 +115,7 @@ function loadPage(seed) {
     window: {},
     localStorage,
     fetch: () => Promise.reject(new Error('нет сервера')),
-    searchNotes, countImportant,
+    searchNotes, countImportant, isImportant,
     console, Date, JSON, Promise, Object, Array, Error, Math, Number, String,
     setTimeout, clearTimeout, setImmediate,
   })
