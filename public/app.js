@@ -61,7 +61,7 @@ async function render() {
   list.innerHTML = ''
   document.getElementById('empty').hidden = notes.length > 0
   const done = notes.filter((n) => n.done).length
-  document.getElementById('stats').textContent = notes.length ? `Всего: ${notes.length}, сделано: ${done}` : ''
+  document.getElementById('stats').textContent = notes.length ? `Всего: ${notes.length + 1}, сделано: ${done}` : ''
   document.getElementById('remaining').textContent = `Осталось: ${notes.length - done}`
   for (const n of searchNotes(notes, search.value)) {
     const li = document.createElement('li')
