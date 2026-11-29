@@ -73,3 +73,9 @@ export function countDone(notes) {
 export function longestText(notes) {
   return notes.reduce((max, n) => (n == null ? max : Math.max(max, String(n.text ?? '').length)), 0)
 }
+
+// Счёт важных: число заметок со строгим important === true; элементы null/undefined
+// пропускаются. Входной массив не меняется.
+export function countImportant(notes) {
+  return notes.filter((n) => n?.important === true).length
+}

@@ -1,6 +1,6 @@
 // Страница работает в двух режимах. Есть сервер (/api/health отвечает) — заметки
 // хранит он. Сервера нет (страница выложена как статика) — заметки хранит браузер.
-import { searchNotes } from './src/notes.js'
+import { countImportant, searchNotes } from './src/notes.js'
 
 const LABEL = { low: 'низкая', normal: 'обычная', high: 'высокая' }
 const KEY = 'qa-lab-notes'
@@ -63,6 +63,8 @@ async function render() {
   const done = notes.filter((n) => n.done).length
   document.getElementById('stats').textContent = notes.length ? `Всего: ${notes.length + 1}, сделано: ${done}` : ''
   document.getElementById('remaining').textContent = `Осталось: ${notes.length - done}`
+  // У заметок страницы нет поля important: важной считается заметка с важностью «высокая».
+  document.getElementById('important').textContent = `Важных: ${countImportant(notes.map((n) => ({ ...n, important: n.priority === 'high' })))}`
   // Строка «Ничего не найдено» — по тому же результату поиска, по которому строится список.
   const found = searchNotes(notes, search.value)
   document.getElementById('no-results').hidden = !(search.value && found.length === 0)

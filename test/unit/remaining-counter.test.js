@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-import { searchNotes } from '../../src/notes.js'
+import { countImportant, searchNotes } from '../../src/notes.js'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
@@ -109,13 +109,13 @@ function loadPage(seed) {
     getElementById: byId,
     createElement: (tag) => new FakeElement(tag),
   }
-  const src = read('../../public/app.js').replace(/^\s*import\s*\{\s*searchNotes\s*\}.*$/m, '')
+  const src = read('../../public/app.js').replace(/^\s*import\s*\{[^}]*\}\s*from\s*['"][^'"]*notes\.js['"].*$/m, '')
   const context = vm.createContext({
     document,
     window: {},
     localStorage,
     fetch: () => Promise.reject(new Error('нет сервера')),
-    searchNotes,
+    searchNotes, countImportant,
     console, Date, JSON, Promise, Object, Array, Error, Math, Number, String,
     setTimeout, clearTimeout, setImmediate,
   })
