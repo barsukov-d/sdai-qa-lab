@@ -65,7 +65,10 @@ async function render() {
   document.getElementById('remaining').textContent = `Осталось: ${notes.length - done}`
   // У заметок страницы нет поля important: важной считается заметка с важностью «высокая».
   document.getElementById('important').textContent = `Важных: ${countImportant(notes.map((n) => ({ ...n, important: n.priority === 'high' })))}`
-  for (const n of searchNotes(notes, search.value)) {
+  // Строка «Ничего не найдено» — по тому же результату поиска, по которому строится список.
+  const found = searchNotes(notes, search.value)
+  document.getElementById('no-results').hidden = !(search.value && found.length === 0)
+  for (const n of found) {
     const li = document.createElement('li')
     if (n.done) li.className = 'done'
     const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: n.done })
