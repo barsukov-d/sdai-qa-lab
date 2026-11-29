@@ -26,3 +26,15 @@ test('на 320 px поле и «Добавить» в одной строке, �
   await expect(page.getByLabel('Важность')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
+
+test('у поля «Текст заметки» подсказка «Что нужно сделать?», после «Добавить» поле пустое', async ({ page }) => {
+  await page.goto('./')
+  const field = page.getByLabel('Текст заметки')
+  await expect(field).toHaveValue('')
+  await expect(field).toHaveAttribute('placeholder', 'Что нужно сделать?')
+  await field.fill('Купить хлеб')
+  await page.getByRole('button', { name: 'Добавить' }).click()
+  await expect(page.getByRole('list', { name: 'Список заметок' })).toContainText('Купить хлеб')
+  await expect(field).toHaveValue('')
+  await expect(field).toHaveAttribute('placeholder', 'Что нужно сделать?')
+})
