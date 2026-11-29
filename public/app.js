@@ -1,6 +1,6 @@
 // Страница работает в двух режимах. Есть сервер (/api/health отвечает) — заметки
 // хранит он. Сервера нет (страница выложена как статика) — заметки хранит браузер.
-import { countImportant, searchNotes } from './src/notes.js'
+import { countImportant, isImportant, searchNotes } from './src/notes.js'
 
 const LABEL = { low: 'низкая', normal: 'обычная', high: 'высокая' }
 const KEY = 'qa-lab-notes'
@@ -75,11 +75,16 @@ async function render() {
     box.setAttribute('aria-label', `Сделано: ${n.text}`)
     box.addEventListener('change', async () => { await store.setDone(n.id, box.checked); render() })
     const text = Object.assign(document.createElement('span'), { className: 'text', textContent: n.text })
+    // Знак «!» — только у важных заметок (важность «высокая»); у остальных элемента нет.
+    const mark = isImportant({ ...n, important: n.priority === 'high' })
+      ? Object.assign(document.createElement('span'), { className: 'important-mark', textContent: '!', title: 'Важная заметка' })
+      : null
+    mark?.setAttribute('aria-label', 'Важная заметка')
     const badge = Object.assign(document.createElement('span'), { className: `badge ${n.priority}`, textContent: LABEL[n.priority] ?? n.priority })
     const del = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Удалить' })
     del.setAttribute('aria-label', `Удалить: ${n.text}`)
     del.addEventListener('click', async () => { await store.remove(n.id); render() })
-    li.append(box, text, badge, del)
+    li.append(...[box, text, mark, badge, del].filter(Boolean))
     list.append(li)
   }
 }

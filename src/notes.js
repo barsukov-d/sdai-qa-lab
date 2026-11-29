@@ -79,3 +79,9 @@ export function longestText(notes) {
 export function countImportant(notes) {
   return notes.filter((n) => n?.important === true).length
 }
+
+// Важная заметка: строгое important === true; для null/undefined и любых других значений —
+// false. Входной объект не меняется.
+export function isImportant(note) {
+  return note?.important === true
+}
