@@ -2,7 +2,7 @@ import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { createStore, ValidationError } from './notes.js'
+import { createStore, searchNotes, ValidationError } from './notes.js'
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = path.join(ROOT, 'public')
@@ -30,8 +30,9 @@ export function createApp({ apiKey = process.env.NOTES_API_KEY ?? '' } = {}) {
       if (url.pathname === '/api/health') return json(res, 200, { ok: true })
       if (url.pathname === '/api/notes' && req.method === 'GET') {
         // Необязательный фильтр done=true|false; другие значения и его отсутствие — весь список.
+        // Необязательный q — подстрока текста без учёта регистра (пустой q — весь список); действует вместе с done.
         const done = url.searchParams.get('done')
-        const all = store.list()
+        const all = searchNotes(store.list(), url.searchParams.get('q'))
         if (done === 'true') return json(res, 200, all.filter((n) => n.done === true))
         if (done === 'false') return json(res, 200, all.filter((n) => n.done === false))
         return json(res, 200, all)

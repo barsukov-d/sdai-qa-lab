@@ -69,6 +69,50 @@ describe('API заметок', () => {
       expect(Array.isArray(await r.json())).toBe(true)
     })
   })
+  describe('поиск q у GET /api/notes', () => {
+    let app
+    let appBase
+    const get = (query) => fetch(appBase + '/api/notes' + query)
+    beforeAll(async () => {
+      app = createApp({ apiKey: '' })
+      await new Promise((ok) => app.listen(0, '127.0.0.1', ok))
+      appBase = `http://127.0.0.1:${app.address().port}`
+    })
+    afterAll(() => new Promise((ok) => app.close(ok)))
+    const add = (text) => fetch(appBase + '/api/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }).then((r) => r.json())
+
+    it('q=МОЛ — только «Купить молоко», без учёта регистра; без q — обе заметки', async () => {
+      const milk = await add('Купить молоко')
+      const call = await add('Позвонить')
+      const r = await get('?q=' + encodeURIComponent('МОЛ'))
+      expect(r.status).toBe(200)
+      const found = await r.json()
+      expect(found).toHaveLength(1)
+      expect(found[0]).toMatchObject({ id: milk.id, text: 'Купить молоко' })
+      const all = await get('')
+      expect(all.status).toBe(200)
+      expect((await all.json()).map((n) => n.text)).toEqual([milk.text, call.text])
+      expect((await (await get('?q=')).json())).toHaveLength(2)
+    })
+    it('q вместе с done — действуют оба условия', async () => {
+      const bought = await add('Купить молоко')
+      const cat = await add('Молоко для кота')
+      await fetch(`${appBase}/api/notes/${bought.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ done: true }) })
+      const doneR = await get('?q=' + encodeURIComponent('молоко') + '&done=true')
+      expect(doneR.status).toBe(200)
+      expect((await doneR.json()).map((n) => n.id)).toEqual([bought.id])
+      const openR = await get('?q=' + encodeURIComponent('молоко') + '&done=false')
+      expect(openR.status).toBe(200)
+      const open = (await openR.json()).map((n) => n.id)
+      expect(open).toContain(cat.id)
+      expect(open).not.toContain(bought.id)
+    })
+    it('спецсимволы в q не ломают сервер', async () => {
+      const r = await get('?q=' + encodeURIComponent('.*(['))
+      expect(r.status).toBe(200)
+      expect(await r.json()).toEqual([])
+    })
+  })
   it('выгрузка без ключа на сервере — 503', async () => {
     const closed = createApp({ apiKey: '' })
     await new Promise((ok) => closed.listen(0, '127.0.0.1', ok))
