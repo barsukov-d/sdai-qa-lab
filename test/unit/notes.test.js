@@ -18,7 +18,18 @@ describe('правила заметок', () => {
     const a = store.add({ text: 'раз' })
     store.add({ text: 'два' })
     store.setDone(a.id, true)
-    expect(store.stats()).toEqual({ total: 2, done: 1, open: 1 })
+    expect(store.stats()).toEqual({ total: 2, done: 1, open: 1, important: 0 })
+  })
+  it('считает важные по priority === high', () => {
+    const store = createStore()
+    store.add({ text: 'раз', priority: 'high' })
+    store.add({ text: 'два', priority: 'high' })
+    store.add({ text: 'три', priority: 'normal' })
+    store.add({ text: 'четыре', priority: 'low' })
+    expect(store.stats().important).toBe(2)
+  })
+  it('на пустом хранилище important равно 0', () => {
+    expect(createStore().stats()).toEqual({ total: 0, done: 0, open: 0, important: 0 })
   })
 })
 
