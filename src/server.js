@@ -29,9 +29,12 @@ export function createApp({ apiKey = process.env.NOTES_API_KEY ?? '' } = {}) {
     try {
       if (url.pathname === '/api/health') return json(res, 200, { ok: true })
       if (url.pathname === '/api/notes' && req.method === 'GET') {
-        // Необязательный фильтр done=true|false; другие значения и его отсутствие — весь список.
+        // Необязательный фильтр done: валидны только 'true' и 'false', иное значение (включая пустое) — 400.
         // Необязательный q — подстрока текста без учёта регистра (пустой q — весь список); действует вместе с done.
         const done = url.searchParams.get('done')
+        if (done !== null && done !== 'true' && done !== 'false') {
+          throw new ValidationError('Параметр done принимает только значения true или false')
+        }
         const all = searchNotes(store.list(), url.searchParams.get('q'))
         if (done === 'true') return json(res, 200, all.filter((n) => n.done === true))
         if (done === 'false') return json(res, 200, all.filter((n) => n.done === false))
