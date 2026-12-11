@@ -36,7 +36,12 @@ export function createStore() {
     },
     stats() {
       const all = [...items.values()]
-      return { total: all.length, done: all.filter((n) => n.done).length, open: all.filter((n) => !n.done).length }
+      return {
+        total: all.length,
+        done: all.filter((n) => n.done).length,
+        open: all.filter((n) => !n.done).length,
+        important: all.filter((n) => n.priority === 'high').length,
+      }
     },
   }
 }
