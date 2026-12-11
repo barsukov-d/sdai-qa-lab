@@ -63,10 +63,14 @@ describe('API заметок', () => {
       const list = await r.json()
       expect(list.map((n) => n.id)).toEqual([doneNote.id, openNote.id])
     })
-    it('другое значение done не ломает сервер', async () => {
-      const r = await fetch(appBase + '/api/notes?done=yes')
-      expect(r.status).toBe(200)
-      expect(Array.isArray(await r.json())).toBe(true)
+    it('неверное значение done — 400 с причиной, называющей true/false', async () => {
+      for (const q of ['?done=maybe', '?done=1', '?done=True', '?done=']) {
+        const r = await fetch(appBase + '/api/notes' + q)
+        expect(r.status).toBe(400)
+        const body = await r.json()
+        expect(body.error).toContain('true')
+        expect(body.error).toContain('false')
+      }
     })
   })
   describe('поиск q у GET /api/notes', () => {
