@@ -143,15 +143,15 @@ function checkboxOf(byId, noteText) {
   return box
 }
 
-describe('счётчик «Осталось: N из M» (критерии приёмки)', () => {
-  it('[AC-3] при N > 0 показывается «Осталось: N из M» — несделанных из общего числа', async () => {
+describe('счётчик «Осталось: N из M заметок» (критерии приёмки)', () => {
+  it('[AC-3] при N > 0 показывается «Осталось: N из M заметок» — несделанных из общего числа', async () => {
     const { byId } = loadPage([
       { id: 1, text: 'первая', priority: 'normal', done: false },
       { id: 2, text: 'вторая', priority: 'normal', done: true },
       { id: 3, text: 'третья', priority: 'normal', done: false },
     ])
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 2 из 3')
+    expect(counterText(byId)).toBe('Осталось: 2 из 3 заметок')
 
     // Счётчик расположен в разметке после списка, а не до него.
     const html = read('../../public/index.html')
@@ -185,23 +185,23 @@ describe('счётчик «Осталось: N из M» (критерии при
       { id: 3, text: 'третья', priority: 'normal', done: true },
     ])
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 2 из 3')
+    expect(counterText(byId)).toBe('Осталось: 2 из 3 заметок')
 
     byId('text').value = 'тест AC-3'
     const event = byId('form').dispatch('submit')
     await flush()
     expect(event.defaultPrevented).toBe(true)
-    expect(counterText(byId)).toBe('Осталось: 3 из 4')
+    expect(counterText(byId)).toBe('Осталось: 3 из 4 заметок')
   })
 
-  it('[AC-4] отметка последней несделанной переключает на «Все заметки сделаны», снятие возвращает «Осталось: N из M»', async () => {
+  it('[AC-4] отметка последней несделанной переключает на «Все заметки сделаны», снятие возвращает «Осталось: N из M заметок»', async () => {
     const { byId } = loadPage([
       { id: 1, text: 'первая', priority: 'normal', done: false },
       { id: 2, text: 'вторая', priority: 'normal', done: true },
       { id: 3, text: 'третья', priority: 'normal', done: true },
     ])
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 1 из 3')
+    expect(counterText(byId)).toBe('Осталось: 1 из 3 заметок')
 
     const box = checkboxOf(byId, 'первая')
     box.checked = true
@@ -215,6 +215,6 @@ describe('счётчик «Осталось: N из M» (критерии при
     sameBox.checked = false
     sameBox.dispatch('change')
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 1 из 3')
+    expect(counterText(byId)).toBe('Осталось: 1 из 3 заметок')
   })
 })
