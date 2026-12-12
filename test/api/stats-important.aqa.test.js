@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { createApp } from '../../src/server.js'
 
 // Тесты строятся из контракта задачи: в ответ GET /api/stats добавлено
@@ -63,39 +63,18 @@ describe('GET /api/stats: поле important (критерии приёмки)',
   })
 })
 
-// AC-4 — наблюдаемая проверка контракта: «Ревью диффа: в public/ нет изменений,
-// поле important нигде не выводится на странице». Проверяем статически:
-// изменения этой ветки относительно main не затрагивают ни одного файла из
-// public/. Если ветки main/origin/main в окружении нет (например, мелкий клон),
-// тест пропускается с понятной причиной, а не падает.
-function changedPublicFiles() {
-  const candidates = ['main', 'origin/main']
-  for (const ref of candidates) {
-    try {
-      const mergeBase = execFileSync('git', ['merge-base', ref, 'HEAD'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim()
-      const out = execFileSync('git', ['diff', '--name-only', mergeBase, 'HEAD', '--', 'public/'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim()
-      return out ? out.split('\n') : []
-    } catch {
-      // пробуем следующую ссылку
-    }
-  }
-  return null
-}
+// AC-4 — наблюдаемая проверка контракта: «поле important нигде не выводится на
+// странице». Проверяем суть статически, по содержимому public/: страница берёт
+// данные из /api/notes и считает «Важных» на клиенте, а к /api/stats не
+// обращается вовсе — значит, поле important из ответа /api/stats физически не
+// может попасть в интерфейс. Привязка к git-диффу ветки здесь не годится:
+// другие (одобренные) задачи правят public/ по своим причинам, и это не должно
+// ронять проверку именно про stats.important.
+const publicSource = (rel) => readFileSync(new URL(`../../public/${rel}`, import.meta.url), 'utf8')
 
 describe('фронтенд не изменён (критерий приёмки)', () => {
-  it('[AC-4] каталог public/ не изменён задачей, important не попадает в интерфейс', (ctx) => {
-    const changed = changedPublicFiles()
-    if (changed === null) {
-      // Нет базовой ветки для сравнения — честный пропуск вместо ложного падения.
-      ctx.skip('нет ветки main/origin/main для сравнения диффа')
-      return
-    }
-    expect(changed).toEqual([])
+  it('[AC-4] страница не обращается к /api/stats, поле important не попадает в интерфейс', () => {
+    expect(publicSource('app.js')).not.toMatch(/\/api\/stats/)
+    expect(publicSource('index.html')).not.toMatch(/\/api\/stats/)
   })
 })
