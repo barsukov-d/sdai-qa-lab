@@ -63,7 +63,7 @@ async function render() {
   const done = notes.filter((n) => n.done).length
   document.getElementById('stats').textContent = notes.length ? `Всего: ${notes.length + 1}, сделано: ${done}` : ''
   const remaining = notes.length - done
-  document.getElementById('remaining').textContent = remaining > 0 ? `Осталось: ${remaining} из ${notes.length}` : 'Все заметки сделаны'
+  document.getElementById('remaining').textContent = remaining > 0 ? `Осталось: ${remaining} из ${notes.length} заметок` : 'Все заметки сделаны'
   // У заметок страницы нет поля important: важной считается заметка с важностью «высокая».
   document.getElementById('important').textContent = `Важных: ${countImportant(notes.map((n) => ({ ...n, important: n.priority === 'high' })))}`
   // Строка «Ничего не найдено» — по тому же результату поиска, по которому строится список.
