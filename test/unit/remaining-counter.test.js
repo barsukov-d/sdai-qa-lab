@@ -143,15 +143,15 @@ function checkboxOf(byId, noteText) {
   return box
 }
 
-describe('счётчик «Осталось: N» (критерии приёмки)', () => {
-  it('[AC-1] под списком заметок показывается «Осталось: N» — число несделанных', async () => {
+describe('счётчик «Осталось: N из M» (критерии приёмки)', () => {
+  it('[AC-3] при N > 0 показывается «Осталось: N из M» — несделанных из общего числа', async () => {
     const { byId } = loadPage([
       { id: 1, text: 'первая', priority: 'normal', done: false },
       { id: 2, text: 'вторая', priority: 'normal', done: true },
       { id: 3, text: 'третья', priority: 'normal', done: false },
     ])
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 2')
+    expect(counterText(byId)).toBe('Осталось: 2 из 3')
 
     // Счётчик расположен в разметке после списка, а не до него.
     const html = read('../../public/index.html')
@@ -163,50 +163,51 @@ describe('счётчик «Осталось: N» (критерии приёмк�
     expect(counterPos).toBeGreaterThan(listPos)
   })
 
-  it('[AC-2] после добавления заметки N увеличивается на 1 без перезагрузки', async () => {
+  it('[AC-1] когда все заметки сделаны, показывается «Все заметки сделаны»', async () => {
+    const { byId } = loadPage([
+      { id: 1, text: 'первая', priority: 'normal', done: true },
+      { id: 2, text: 'вторая', priority: 'normal', done: true },
+    ])
+    await flush()
+    expect(counterText(byId)).toBe('Все заметки сделаны')
+  })
+
+  it('[AC-2] когда заметок нет вовсе, показывается «Все заметки сделаны»', async () => {
+    const { byId } = loadPage([])
+    await flush()
+    expect(counterText(byId)).toBe('Все заметки сделаны')
+  })
+
+  it('[AC-3] после добавления заметки N и M растут без перезагрузки', async () => {
     const { byId } = loadPage([
       { id: 1, text: 'первая', priority: 'normal', done: false },
       { id: 2, text: 'вторая', priority: 'normal', done: false },
       { id: 3, text: 'третья', priority: 'normal', done: true },
     ])
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 2')
+    expect(counterText(byId)).toBe('Осталось: 2 из 3')
 
-    byId('text').value = 'тест AC-2'
+    byId('text').value = 'тест AC-3'
     const event = byId('form').dispatch('submit')
     await flush()
     expect(event.defaultPrevented).toBe(true)
-    expect(counterText(byId)).toBe('Осталось: 3')
+    expect(counterText(byId)).toBe('Осталось: 3 из 4')
   })
 
-  it('[AC-3] отметка заметки «сделано» уменьшает N на 1 без перезагрузки', async () => {
+  it('[AC-4] отметка последней несделанной переключает на «Все заметки сделаны», снятие возвращает «Осталось: N из M»', async () => {
     const { byId } = loadPage([
       { id: 1, text: 'первая', priority: 'normal', done: false },
-      { id: 2, text: 'вторая', priority: 'normal', done: false },
+      { id: 2, text: 'вторая', priority: 'normal', done: true },
+      { id: 3, text: 'третья', priority: 'normal', done: true },
     ])
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 2')
+    expect(counterText(byId)).toBe('Осталось: 1 из 3')
 
     const box = checkboxOf(byId, 'первая')
     box.checked = true
     box.dispatch('change')
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 1')
-  })
-
-  it('[AC-4] снятие отметки «сделано» возвращает N обратно без перезагрузки', async () => {
-    const { byId } = loadPage([
-      { id: 1, text: 'первая', priority: 'normal', done: false },
-      { id: 2, text: 'вторая', priority: 'normal', done: false },
-    ])
-    await flush()
-    expect(counterText(byId)).toBe('Осталось: 2')
-
-    const box = checkboxOf(byId, 'первая')
-    box.checked = true
-    box.dispatch('change')
-    await flush()
-    expect(counterText(byId)).toBe('Осталось: 1')
+    expect(counterText(byId)).toBe('Все заметки сделаны')
 
     // список перерисовывается — берём чекбокс той же заметки заново
     const sameBox = checkboxOf(byId, 'первая')
@@ -214,6 +215,6 @@ describe('счётчик «Осталось: N» (критерии приёмк�
     sameBox.checked = false
     sameBox.dispatch('change')
     await flush()
-    expect(counterText(byId)).toBe('Осталось: 2')
+    expect(counterText(byId)).toBe('Осталось: 1 из 3')
   })
 })
